@@ -123,3 +123,13 @@ $ make list
 - [Схема локальной инсталляции бэкенда](https://dvmn.org/media/filer_public/15/32/1532e61b-c7dc-4338-af61-e3ce9df42686/backend_local_installationdrawio.png)
 - [Схема Prod-инсталляции бэкенда](https://dvmn.org/media/filer_public/91/78/9178f016-77d6-4d69-bc85-d1012b374773/backend_prod_installationdrawio.png)
 - [Схема декомпозиции бэкенда по подсистемам](https://dvmn.org/media/filer_public/2c/03/2c038f84-84fb-4dd0-b69b-d685620aafa8/backend_decompositiondrawio.png)
+
+## Проверка и форматирование кода
+
+Проект использует линтер `Ruff` для проверки и форматирования кода.
+
+- Проверить код на наличие ошибок:
+
+```shell
+$ make lint
+```
