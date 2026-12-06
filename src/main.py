@@ -1,7 +1,8 @@
 import asyncio
 from fastapi import FastAPI, Path
+from fastapi import Response
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import StreamingResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 from datetime import datetime
 from src.schemas import UserProfile, SiteCreateRequest, SiteResponse
 
@@ -24,30 +25,32 @@ def get_user_me():
 @app.post("/sites/create", response_model=SiteResponse)
 @app.post("/frontend-api/sites/create", response_model=SiteResponse)
 def create_site(request: SiteCreateRequest):
+    title = request.title or request.name or "Без названия"
+    prompt = request.prompt or request.description or "Без промпта"
+
     return SiteResponse(
+        id="123", 
         site_id="123", 
-        title=request.title, 
-        prompt=request.prompt,
+        title=title, 
+        prompt=prompt,
         created_at=datetime.now(), 
         updated_at=datetime.now(),
-        html_url="http://example.com/site.html", 
-        screenshot_url="http://example.com/screen.png"
+        html_url="http://example.com", 
+        screenshot_url="http://example.com",
+        htmlCodeUrl="/sites/123/html",
     )
 
 
 @app.post("/sites/{site_id}/generate")
 @app.post("/frontend-api/sites/{site_id}/generate")
 async def generate_site(site_id: str = Path(..., description="ID сайта")):
-    async def html_streamer():
-        yield "<!DOCTYPE html>\n<html>\n<head>\n<title>Generated Site</title>\n</head>\n<body>\n"
+    async def stream():
+        yield "<html><body>"
         await asyncio.sleep(0.5)
-        yield f"<h1>Site ID: {site_id}</h1>\n"
+        yield f"<h1>Генерация сайта {site_id}</h1>"
         await asyncio.sleep(0.5)
-        yield "<p>This is a mocked generation streaming...</p>\n"
-        await asyncio.sleep(0.5)
-        yield "</body>\n</html>"
-
-    return StreamingResponse(html_streamer(), media_type="text/html")
+        yield "</body></html>"
+    return StreamingResponse(stream(), media_type="text/html")
 
 
 @app.get("/sites/my", response_model=list[SiteResponse])
@@ -55,13 +58,14 @@ async def generate_site(site_id: str = Path(..., description="ID сайта")):
 def get_my_sites():
     return [
         SiteResponse(
+            id="1", 
             site_id="1", 
-            title="My Site 1", 
-            prompt="Prompt 1",
+            title="Мой сайт", 
+            prompt="Промпт",
             created_at=datetime.now(), 
             updated_at=datetime.now(),
-            html_url="http://example.com/1.html", 
-            screenshot_url="http://example.com/1.png"
+            html_url="http://example.com", 
+            screenshot_url="http://example.com"
         )
     ]
 
@@ -70,10 +74,26 @@ def get_my_sites():
 @app.get("/frontend-api/sites/{site_id}", response_model=SiteResponse)
 def get_site(site_id: str):
     return SiteResponse(
-        site_id=site_id, title="Mock Site", prompt="Mock Prompt",
-        created_at=datetime.now(), updated_at=datetime.now(),
-        html_url="http://example.com/site.html", screenshot_url="http://example.com/screen.png"
+        id=site_id, 
+        site_id=site_id, 
+        title="Сайт", 
+        prompt="Промпт",
+        created_at=datetime.now(), 
+        updated_at=datetime.now(),
+        html_url="http://example.com", 
+        screenshot_url="http://example.com",
+        htmlCodeUrl=f"/sites/{site_id}/html",
     )
+
+
+@app.get("/sites/{site_id}/html", response_class=HTMLResponse)
+def get_site_html(site_id: str):
+    return f"<html><body><h1>Генерация сайта {site_id}</h1></body></html>"
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return Response(status_code=204)
 
 
 app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")

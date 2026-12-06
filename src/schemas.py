@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import datetime
 from typing import Optional
 
@@ -13,15 +13,19 @@ class UserProfile(BaseModel):
 
 
 class SiteCreateRequest(BaseModel):
-    title: str
-    prompt: str
+    title: Optional[str] = None
+    prompt: Optional[str] = None
+    name: Optional[str] = None
+    description: Optional[str] = None
 
 
 class SiteResponse(BaseModel):
-    site_id: str
-    title: str
-    prompt: str
-    created_at: datetime
-    updated_at: datetime
-    html_url: str
-    screenshot_url: str
+    id: str = Field(..., description="ID сайта")
+    site_id: str = Field(..., description="Уникальный ID сайта")
+    title: str = Field(..., description="Название сайта")
+    prompt: str = Field(..., description="Промпт для генерации")
+    created_at: datetime = Field(..., description="Дата создания")
+    updated_at: datetime = Field(..., description="Дата обновления")
+    html_url: str = Field(..., description="Ссылка на HTML-код")
+    screenshot_url: str = Field(..., description="Ссылка на скриншот")
+    htmlCodeUrl: Optional[str] = Field(None, description="Ссылка на HTML-код сайта для превью")
