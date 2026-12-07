@@ -65,7 +65,8 @@ def get_my_sites():
             created_at=datetime.now(), 
             updated_at=datetime.now(),
             html_url="http://example.com", 
-            screenshot_url="http://example.com"
+            screenshot_url="http://example.com",
+            htmlCodeUrl="/sites/1/html",
         )
     ]
 
@@ -88,7 +89,17 @@ def get_site(site_id: str):
 
 @app.get("/sites/{site_id}/html", response_class=HTMLResponse)
 def get_site_html(site_id: str):
-    return f"<html><body><h1>Генерация сайта {site_id}</h1></body></html>"
+    image = (
+        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' "
+        "width='600' height='300'><rect width='100%25' height='100%25' "
+        "fill='%234f46e5'/></svg>"
+    )
+    sections = "".join(
+        f"<section style='min-height:400px'><h2>Раздел {i}</h2>"
+        f"<img src=\"{image}\" style='max-width:100%'></section>"
+        for i in range(1, 6)
+    )
+    return f"<html><body><h1>Генерация сайта {site_id}</h1>{sections}</body></html>"
 
 
 @app.get("/favicon.ico", include_in_schema=False)
