@@ -30,4 +30,11 @@ async def generate_html(prompt: str):
         if not full_html.strip():
             full_html = generator.html_page.html_code
 
-        return full_html
+        if "<!DOCTYPE html>" in full_html:
+            full_html = full_html.split("<!DOCTYPE html>", 1)[1]
+            full_html = "<!DOCTYPE html>" + full_html
+        elif "<html" in full_html:
+            full_html = full_html.split("<html", 1)[1]
+            full_html = "<html" + full_html
+
+        return full_html.strip()
