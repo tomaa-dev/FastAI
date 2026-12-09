@@ -133,3 +133,16 @@ $ make list
 ```shell
 $ make lint
 ```
+
+## Запуск MinIO локально
+
+Для работы с файлами (S3) используется MinIO. 
+1. Скачайте `minio.exe` и положите его в папку `C:\minio`.
+2. Запустите сервер:
+
+```powershell
+cd C:\minio
+.\minio.exe server C:\minio\data --console-address :9001 --license C:\minio\minio.license
+```
+3. Откройте веб-интерфейс: http://127.0.0.1:9001
+4. Войдите с логином и паролем.

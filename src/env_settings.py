@@ -17,6 +17,13 @@ class Settings(BaseSettings):
     UNSPLASH_MAX_CONNECTIONS: PositiveInt = 5
     UNSPLASH_TIMEOUT: PositiveInt = 100
 
+    S3_ENDPOINT_URL: str
+    S3_ACCESS_KEY: SecretStr
+    S3_SECRET_KEY: SecretStr
+    S3_BUCKET_NAME: str
+    S3_TIMEOUT: int = 10
+    S3_MAX_CONNECTIONS: int = 5
+
 
 settings = Settings()
 

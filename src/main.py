@@ -6,6 +6,8 @@ from fastapi.responses import HTMLResponse, Response
 from datetime import datetime
 from src.schemas import UserProfile, SiteCreateRequest, SiteResponse
 from src.generator_service import generate_html
+from src.s3_service import upload_html_to_s3
+from src.env_settings import settings
 
 
 app = FastAPI()
@@ -36,8 +38,8 @@ def create_site(request: SiteCreateRequest):
         prompt=prompt,
         created_at=datetime.now(), 
         updated_at=datetime.now(),
-        html_url="http://example.com", 
-        screenshot_url="http://example.com",
+        html_url=f"{settings.S3_ENDPOINT_URL}/{settings.S3_BUCKET_NAME}/index.html",
+        screenshot_url=f"{settings.S3_ENDPOINT_URL}/{settings.S3_BUCKET_NAME}/index.png",
         htmlCodeUrl="/sites/123/html",
     )
 
@@ -49,10 +51,9 @@ async def generate_site(site_id: str = Path(..., description="ID сайта"), r
 
     html_code = await generate_html(prompt_text)
 
-    with open("index.html", "w", encoding="utf-8") as f:
-        f.write(html_code)
-        
-    return {"status": "ok", "site_id": site_id, "html_url": "/index.html"}
+    html_url = await upload_html_to_s3(html_code, "index.html")
+
+    return {"status": "ok", "site_id": site_id, "html_url": html_url}
 
 
 @app.get("/sites/my", response_model=list[SiteResponse])
@@ -66,8 +67,8 @@ def get_my_sites():
             prompt="Промпт",
             created_at=datetime.now(), 
             updated_at=datetime.now(),
-            html_url="http://example.com", 
-            screenshot_url="http://example.com",
+            html_url=f"{settings.S3_ENDPOINT_URL}/{settings.S3_BUCKET_NAME}/index.html",
+            screenshot_url=f"{settings.S3_ENDPOINT_URL}/{settings.S3_BUCKET_NAME}/index.png",
             htmlCodeUrl="/sites/1/html",
         )
     ]
@@ -83,8 +84,8 @@ def get_site(site_id: str):
         prompt="Промпт",
         created_at=datetime.now(), 
         updated_at=datetime.now(),
-        html_url="http://example.com", 
-        screenshot_url="http://example.com",
+        html_url=f"{settings.S3_ENDPOINT_URL}/{settings.S3_BUCKET_NAME}/index.html",
+        screenshot_url=f"{settings.S3_ENDPOINT_URL}/{settings.S3_BUCKET_NAME}/index.png",
         htmlCodeUrl=f"/sites/{site_id}/html",
     )
 

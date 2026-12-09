@@ -18,6 +18,7 @@ async def main():
         aws_secret_access_key=secret_key,
         region_name="us-east-1",
     ) as s3:
+
         with open(file_path, "rb") as f:
             await s3.put_object(
                 Bucket=bucket_name,
@@ -26,7 +27,15 @@ async def main():
                 ContentType="text/html",
                 ContentDisposition="inline",
             )
-        print(f"Файл загружен: {endpoint_url}/{bucket_name}/{object_name}")
+
+        with open("index.png", "rb") as f:
+            await s3.put_object(
+                Bucket=bucket_name,
+                Key="index.png",
+                Body=f,
+                ContentType="image/png",
+                ContentDisposition="inline",
+            )
 
 
 if __name__ == "__main__":
