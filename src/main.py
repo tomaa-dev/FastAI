@@ -1,10 +1,11 @@
 import asyncio
 from fastapi import FastAPI, Path
-from fastapi import Response
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.responses import StreamingResponse
+from fastapi.responses import HTMLResponse, Response
 from datetime import datetime
 from src.schemas import UserProfile, SiteCreateRequest, SiteResponse
+from src.generator_service import generate_html
 
 
 app = FastAPI()
@@ -43,14 +44,15 @@ def create_site(request: SiteCreateRequest):
 
 @app.post("/sites/{site_id}/generate")
 @app.post("/frontend-api/sites/{site_id}/generate")
-async def generate_site(site_id: str = Path(..., description="ID сайта")):
-    async def stream():
-        yield "<html><body>"
-        await asyncio.sleep(0.5)
-        yield f"<h1>Генерация сайта {site_id}</h1>"
-        await asyncio.sleep(0.5)
-        yield "</body></html>"
-    return StreamingResponse(stream(), media_type="text/html")
+async def generate_site(site_id: str = Path(..., description="ID сайта"), request: SiteCreateRequest = None):
+    prompt_text = request.prompt if request and request.prompt else "Создай красивый сайт"
+
+    html_code = await generate_html(prompt_text)
+
+    with open("index.html", "w", encoding="utf-8") as f:
+        f.write(html_code)
+        
+    return {"status": "ok", "site_id": site_id, "html_url": "/index.html"}
 
 
 @app.get("/sites/my", response_model=list[SiteResponse])
@@ -87,24 +89,19 @@ def get_site(site_id: str):
     )
 
 
-@app.get("/sites/{site_id}/html", response_class=HTMLResponse)
-def get_site_html(site_id: str):
-    image = (
-        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' "
-        "width='600' height='300'><rect width='100%25' height='100%25' "
-        "fill='%234f46e5'/></svg>"
-    )
-    sections = "".join(
-        f"<section style='min-height:400px'><h2>Раздел {i}</h2>"
-        f"<img src=\"{image}\" style='max-width:100%'></section>"
-        for i in range(1, 6)
-    )
-    return f"<html><body><h1>Генерация сайта {site_id}</h1>{sections}</body></html>"
-
-
 @app.get("/favicon.ico", include_in_schema=False)
 def favicon():
     return Response(status_code=204)
+
+
+@app.get("/sites/{site_id}/html", response_class=HTMLResponse)
+@app.get("/frontend-api/sites/{site_id}/html", response_class=HTMLResponse)
+async def get_site_html(site_id: str):
+    try:
+        with open("index.html", "r", encoding="utf-8") as f:
+            return HTMLResponse(content=f.read())
+    except FileNotFoundError:
+        return HTMLResponse(content="<h1>Сайт еще не сгенерирован</h1>", status_code=404)
 
 
 app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")

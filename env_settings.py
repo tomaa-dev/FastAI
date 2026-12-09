@@ -1,20 +1,24 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import SecretStr, PositiveInt
 
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
     DEBUG: bool = False
+
     DEEPSEEK_API_KEY: SecretStr
-    DEEPSEEK_MAX_CONNECTIONS: int = 5
+    DEEPSEEK_BASE_URL: str
+    DEEPSEEK_MODEL: str
+    DEEPSEEK_MAX_CONNECTIONS: PositiveInt = 5
+    DEEPSEEK_TIMEOUT: PositiveInt = 20
 
-    UNSPLASH_API_KEY: SecretStr
+    UNSPLASH_CLIENT_ID: SecretStr
     UNSPLASH_MAX_CONNECTIONS: PositiveInt = 5
-    UNSPLASH_TIMEOUT: int = 20
+    UNSPLASH_TIMEOUT: PositiveInt = 20
 
-    class Config:
-        env_file = ".env"
 
 settings = Settings()
 
-
-print(settings.model_dump_json(indent=2))
+if __name__ == "__main__":
+    print(settings.model_dump_json(indent=2))
