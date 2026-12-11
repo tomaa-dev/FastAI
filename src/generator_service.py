@@ -9,6 +9,8 @@ from html_page_generator import (
 )
 from src.env_settings import settings
 from src.s3_service import upload_html_to_s3
+from src.screenshot_service import generate_screenshot
+from src.s3_service import upload_html_to_s3, upload_screenshot_to_s3
 
 
 logger = logging.getLogger("uvicorn.error")
@@ -38,6 +40,14 @@ async def _save_site(html_code: str):
     try:
         url = await upload_html_to_s3(html_code)
         logger.info(f"HTML загружен в S3: {url}")
+
+        screenshot_bytes = await generate_screenshot(html_code)
+        if screenshot_bytes:
+            screenshot_url = await upload_screenshot_to_s3(screenshot_bytes, "index.png")
+            logger.info(f"Скриншот загружен в S3: {screenshot_url}")
+        else:
+            logger.warning("Не удалось сгенерировать скриншот")
+
     except Exception:
         logger.exception("Не удалось загрузить HTML в S3")
 
