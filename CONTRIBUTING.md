@@ -81,6 +81,11 @@ git commit -m 'Message' --no-verify
 ```shell
 $ fastapi dev src/main.py
 ```
+если возникают проблемы с кодировкой/прокси:
+
+```shell
+$ PYTHONIOENCODING=utf-8 NO_PROXY="*" uvicorn src.main:app --reload
+```
 
 Проект будет работать по адресу http://127.0.0.1:8000/
 
@@ -146,3 +151,23 @@ cd C:\minio
 ```
 3. Откройте веб-интерфейс: http://127.0.0.1:9001
 4. Войдите с логином и паролем.
+
+## Запуск Gotenberg локально
+
+Для генерации скриншотов сайтов используется сервис Gotenberg.
+
+1. Скачайте `gotenberg.exe` для Windows со страницы [релизов Gotenberg](https://github.com/gotenberg/gotenberg/releases).
+2. Положите его в папку `C:\gotenberg`.
+3. Запустите сервер:
+
+```powershell
+cd C:\gotenberg
+.\gotenberg.exe --api-port 3000
+```
+
+4.В файле .env укажите публичное Demo API:
+
+```
+GOTENBERG_URL=https://demo.gotenberg.dev
+```
+

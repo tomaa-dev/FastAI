@@ -20,6 +20,7 @@ Backend-приложение FastAI.
 `source .venv/Scripts/activate`
 5. Запустите сервер для разработки:
 `fastapi dev src/main.py`
+(или PYTHONIOENCODING=utf-8 NO_PROXY="*" uvicorn src.main:app --reload)
 
 
 ## Настройка переменных окружения
@@ -46,15 +47,17 @@ Backend-приложение FastAI.
 
 **Обязательные настройки:** `S3_ENDPOINT_URL`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET_NAME`.
 
-Пример заполнения:
 
-```env
-S3_ENDPOINT_URL=http://127.0.0.1:9000
-S3_ACCESS_KEY=minioadmin
-S3_SECRET_KEY=minioadmin
-S3_BUCKET_NAME=fastai-sites
-S3_TIMEOUT=10
-S3_MAX_CONNECTIONS=5
-```
+## Настройка Gotenberg (генерация скриншотов)
+Для создания скриншотов сгенерированных сайтов используется сервис Gotenberg.
+
+В файле `.env` необходимо указать групповые настройки:
+
+`GOTENBERG_URL` — адрес API Gotenberg (например, `https://demo.gotenberg.dev`).
+`GOTENBERG_SCREENSHOT_WIDTH` — ширина скриншота в пикселях (например, `1280`).
+`GOTENBERG_SCREENSHOT_FORMAT` — формат изображения (png).
+`GOTENBERG_MAX_CONNECTIONS` — лимит одновременных подключений.
+`GOTENBERG_TIMEOUT` — таймаут генерации скриншота (в секундах).
+`GOTENBERG_WAIT_DELAY` — время ожидания завершения анимаций на странице (в секундах).
 
 Сервер будет доступен по адресу: http://127.0.0.1:8000/
