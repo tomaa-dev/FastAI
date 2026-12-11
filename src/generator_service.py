@@ -8,9 +8,8 @@ from html_page_generator import (
     AsyncPageGenerator,
 )
 from src.env_settings import settings
-from src.s3_service import upload_html_to_s3
-from src.screenshot_service import generate_screenshot
 from src.s3_service import upload_html_to_s3, upload_screenshot_to_s3
+from src.screenshot_service import generate_screenshot
 
 
 logger = logging.getLogger("uvicorn.error")
