@@ -5,12 +5,17 @@ from fastapi.responses import StreamingResponse
 from fastapi.responses import HTMLResponse, Response
 from datetime import datetime
 from src.schemas import UserProfile, SiteCreateRequest, SiteResponse
-from src.generator_service import generate_html
+from pydantic import BaseModel
+from src.generator_service import generate_html_stream
 from src.s3_service import upload_html_to_s3
 from src.env_settings import settings
 
 
 app = FastAPI()
+
+
+class GenerateRequest(BaseModel):
+    prompt: str = "Создай красивый сайт"
 
 
 @app.get("/users/me", response_model=UserProfile)
@@ -46,14 +51,15 @@ def create_site(request: SiteCreateRequest):
 
 @app.post("/sites/{site_id}/generate")
 @app.post("/frontend-api/sites/{site_id}/generate")
-async def generate_site(site_id: str = Path(..., description="ID сайта"), request: SiteCreateRequest = None):
-    prompt_text = request.prompt if request and request.prompt else "Создай красивый сайт"
-
-    html_code = await generate_html(prompt_text)
-
-    html_url = await upload_html_to_s3(html_code, "index.html")
-
-    return {"status": "ok", "site_id": site_id, "html_url": html_url}
+async def generate_site(
+    site_id: str = Path(..., description="ID сайта"),
+    request: GenerateRequest | None = None,
+):
+    prompt = request.prompt if request else "Создай красивый сайт"
+    return StreamingResponse(
+        generate_html_stream(prompt),
+        media_type="text/html; charset=utf-8",
+    )
 
 
 @app.get("/sites/my", response_model=list[SiteResponse])

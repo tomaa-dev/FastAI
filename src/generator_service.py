@@ -1,3 +1,7 @@
+import asyncio
+import logging
+import re
+from pathlib import Path
 from html_page_generator import (
     AsyncDeepseekClient, 
     AsyncUnsplashClient,
@@ -5,36 +9,83 @@ from html_page_generator import (
 )
 from src.env_settings import settings
 
+logger = logging.getLogger("uvicorn.error")
 
-async def generate_html(prompt: str):
-    async with (
-        AsyncUnsplashClient.setup(
-            settings.UNSPLASH_API_KEY.get_secret_value(),
-            timeout=settings.UNSPLASH_TIMEOUT,
-        ),
-        AsyncDeepseekClient.setup(
-            settings.DEEPSEEK_API_KEY.get_secret_value(),
-            settings.DEEPSEEK_BASE_URL,
-            settings.DEEPSEEK_MODEL,
-        ),
-    ):
-        generator = AsyncPageGenerator(debug_mode=settings.DEBUG)
+SIZE_LIMIT = (
+    " Сделай сайт компактным: весь код не длиннее 100 строк, "
+    "не больше 4 секций, CSS короткий, без комментариев. "
+    "Обязательно закончи страницу тегами </body></html>."
+)
 
-        full_html = ""
-        async for chunk in generator(prompt):
-            if isinstance(chunk, list):
-                full_html += "".join(str(item) for item in chunk)
-            else:
-                full_html += str(chunk)
+_background_tasks: set[asyncio.Task] = set()
 
-        if not full_html.strip():
-            full_html = generator.html_page.html_code
 
-        if "<!DOCTYPE html>" in full_html:
-            full_html = full_html.split("<!DOCTYPE html>", 1)[1]
-            full_html = "<!DOCTYPE html>" + full_html
-        elif "<html" in full_html:
-            full_html = full_html.split("<html", 1)[1]
-            full_html = "<html" + full_html
+def _chunk_to_text(chunk) -> str:
+    if isinstance(chunk, list):
+        return "".join(str(item) for item in chunk)
+    return str(chunk)
 
-        return full_html.strip()
+
+def _first_page(text: str) -> str:
+    end = text.lower().find("</html>")
+    return text[: end + 7] if end != -1 else ""
+
+
+async def generate_to_queue(prompt: str, queue: asyncio.Queue):
+    streamed = ""
+    try:
+        async with (
+            AsyncUnsplashClient.setup(
+                settings.UNSPLASH_API_KEY.get_secret_value(),
+                timeout=settings.UNSPLASH_TIMEOUT,
+            ),
+            AsyncDeepseekClient.setup(
+                settings.DEEPSEEK_API_KEY.get_secret_value(),
+                settings.DEEPSEEK_BASE_URL,
+                settings.DEEPSEEK_MODEL,
+            ),
+        ):
+            generator = AsyncPageGenerator(debug_mode=settings.DEBUG)
+
+            started = False
+            buffer = ""
+            async for chunk in generator(prompt + SIZE_LIMIT):
+                text = _chunk_to_text(chunk)
+                if not started:
+                    buffer += text
+                    match = re.search(r"<!doctype|<html", buffer, re.IGNORECASE)
+                    if not match:
+                        continue
+                    started = True
+                    text = buffer[match.start():]
+                streamed += text
+                await queue.put(text)
+
+            html_code = generator.html_page.html_code
+            logger.info(f"Длина HTML: {len(html_code)}")
+            logger.info(f"Конец HTML: {html_code[-100:]}")
+
+        Path("index.html").write_text(html_code, encoding="utf-8")
+        if "</html>" not in html_code.lower():
+            logger.warning("HTML оборван: нет закрывающего </html>")
+    except Exception:
+        logger.exception("Ошибка генерации сайта")
+        html_code = _first_page(streamed)
+        if html_code:
+            Path("index.html").write_text(html_code, encoding="utf-8")
+            logger.warning("Сохранена первая готовая страница (генерация оборвалась)")
+    finally:
+        await queue.put(None)
+
+
+async def generate_html_stream(prompt: str):
+    queue: asyncio.Queue = asyncio.Queue()
+    task = asyncio.create_task(generate_to_queue(prompt, queue))
+    _background_tasks.add(task)
+    task.add_done_callback(_background_tasks.discard)
+
+    while True:
+        text = await queue.get()
+        if text is None:
+            break
+        yield text
