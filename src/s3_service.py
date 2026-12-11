@@ -16,7 +16,7 @@ async def upload_html_to_s3(html_code: str, filename: str = "index.html"):
             Bucket=settings.S3_BUCKET_NAME,
             Key=filename,
             Body=html_code.encode("utf-8"),
-            ContentType="text/html",
+            ContentType="text/html; charset=utf-8",
             ContentDisposition="inline",
         )
 

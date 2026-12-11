@@ -67,15 +67,15 @@ async def generate_site(
 def get_my_sites():
     return [
         SiteResponse(
-            id="1", 
-            site_id="1", 
+            id="123", 
+            site_id="123", 
             title="Мой сайт", 
             prompt="Промпт",
             created_at=datetime.now(), 
             updated_at=datetime.now(),
             html_url=f"{settings.S3_ENDPOINT_URL}/{settings.S3_BUCKET_NAME}/index.html",
             screenshot_url=f"{settings.S3_ENDPOINT_URL}/{settings.S3_BUCKET_NAME}/index.png",
-            htmlCodeUrl="/sites/1/html",
+            htmlCodeUrl="/sites/123/html",
         )
     ]
 

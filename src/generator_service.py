@@ -8,6 +8,8 @@ from html_page_generator import (
     AsyncPageGenerator,
 )
 from src.env_settings import settings
+from src.s3_service import upload_html_to_s3
+
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -29,6 +31,15 @@ def _chunk_to_text(chunk) -> str:
 def _first_page(text: str) -> str:
     end = text.lower().find("</html>")
     return text[: end + 7] if end != -1 else ""
+
+
+async def _save_site(html_code: str):
+    Path("index.html").write_text(html_code, encoding="utf-8")
+    try:
+        url = await upload_html_to_s3(html_code)
+        logger.info(f"HTML загружен в S3: {url}")
+    except Exception:
+        logger.exception("Не удалось загрузить HTML в S3")
 
 
 async def generate_to_queue(prompt: str, queue: asyncio.Queue):
@@ -65,14 +76,14 @@ async def generate_to_queue(prompt: str, queue: asyncio.Queue):
             logger.info(f"Длина HTML: {len(html_code)}")
             logger.info(f"Конец HTML: {html_code[-100:]}")
 
-        Path("index.html").write_text(html_code, encoding="utf-8")
+        await _save_site(html_code)
         if "</html>" not in html_code.lower():
             logger.warning("HTML оборван: нет закрывающего </html>")
     except Exception:
         logger.exception("Ошибка генерации сайта")
         html_code = _first_page(streamed)
         if html_code:
-            Path("index.html").write_text(html_code, encoding="utf-8")
+            await _save_site(html_code)
             logger.warning("Сохранена первая готовая страница (генерация оборвалась)")
     finally:
         await queue.put(None)
