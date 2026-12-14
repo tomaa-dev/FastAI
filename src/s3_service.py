@@ -1,4 +1,5 @@
 import aioboto3
+
 from src.env_settings import settings
 
 
@@ -40,3 +41,4 @@ async def upload_screenshot_to_s3(image_bytes: bytes, filename: str = "index.png
             ContentDisposition="inline",
         )
         return f"{settings.S3_ENDPOINT_URL}/{settings.S3_BUCKET_NAME}/{filename}"
+

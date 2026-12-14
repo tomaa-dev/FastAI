@@ -1,5 +1,7 @@
-import httpx
 import logging
+
+import httpx
+
 from src.env_settings import settings
 
 logger = logging.getLogger("uvicorn.error")
@@ -29,6 +31,7 @@ async def generate_screenshot(html_code: str) -> bytes | None:
     except httpx.HTTPStatusError as e:
         logger.error(f"Ошибка Gotenberg (HTTP {e.response.status_code}): {e.response.text}")
         return None
-    except Exception as e:
+    except Exception:
         logger.exception("Ошибка при генерации скриншота")
         return None
+

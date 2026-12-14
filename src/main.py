@@ -1,15 +1,13 @@
-import asyncio
-from fastapi import FastAPI, Path
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import StreamingResponse
-from fastapi.responses import HTMLResponse, Response
 from datetime import datetime
-from src.schemas import UserProfile, SiteCreateRequest, SiteResponse
-from pydantic import BaseModel
-from src.generator_service import generate_html_stream
-from src.s3_service import upload_html_to_s3
-from src.env_settings import settings
 
+from fastapi import FastAPI, Path
+from fastapi.responses import HTMLResponse, Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from src.env_settings import settings
+from src.generator_service import generate_html_stream
+from src.schemas import SiteCreateRequest, SiteResponse, UserProfile
 
 app = FastAPI()
 
@@ -22,11 +20,11 @@ class GenerateRequest(BaseModel):
 @app.get("/frontend-api/users/me", response_model=UserProfile)
 def get_user_me():
     return UserProfile(
-        email="example@example.com", 
+        email="example@example.com",
         isActive=True, profileId="1",
-        registeredAt=datetime.now(), 
-        updatedAt=datetime.now(), 
-        username="user123"
+        registeredAt=datetime.now(),
+        updatedAt=datetime.now(),
+        username="user123",
     )
 
 
@@ -37,11 +35,11 @@ def create_site(request: SiteCreateRequest):
     prompt = request.prompt or request.description or "Без промпта"
 
     return SiteResponse(
-        id="123", 
-        site_id="123", 
-        title=title, 
+        id="123",
+        site_id="123",
+        title=title,
         prompt=prompt,
-        created_at=datetime.now(), 
+        created_at=datetime.now(),
         updated_at=datetime.now(),
         html_url=f"{settings.S3_ENDPOINT_URL}/{settings.S3_BUCKET_NAME}/index.html",
         screenshot_url=f"{settings.S3_ENDPOINT_URL}/{settings.S3_BUCKET_NAME}/index.png",
@@ -67,16 +65,16 @@ async def generate_site(
 def get_my_sites():
     return [
         SiteResponse(
-            id="123", 
-            site_id="123", 
-            title="Мой сайт", 
+            id="123",
+            site_id="123",
+            title="Мой сайт",
             prompt="Промпт",
-            created_at=datetime.now(), 
+            created_at=datetime.now(),
             updated_at=datetime.now(),
             html_url=f"{settings.S3_ENDPOINT_URL}/{settings.S3_BUCKET_NAME}/index.html",
             screenshot_url=f"{settings.S3_ENDPOINT_URL}/{settings.S3_BUCKET_NAME}/index.png",
             htmlCodeUrl="/sites/123/html",
-        )
+        ),
     ]
 
 
@@ -84,11 +82,11 @@ def get_my_sites():
 @app.get("/frontend-api/sites/{site_id}", response_model=SiteResponse)
 def get_site(site_id: str):
     return SiteResponse(
-        id=site_id, 
-        site_id=site_id, 
-        title="Сайт", 
+        id=site_id,
+        site_id=site_id,
+        title="Сайт",
         prompt="Промпт",
-        created_at=datetime.now(), 
+        created_at=datetime.now(),
         updated_at=datetime.now(),
         html_url=f"{settings.S3_ENDPOINT_URL}/{settings.S3_BUCKET_NAME}/index.html",
         screenshot_url=f"{settings.S3_ENDPOINT_URL}/{settings.S3_BUCKET_NAME}/index.png",
@@ -105,7 +103,7 @@ def favicon():
 @app.get("/frontend-api/sites/{site_id}/html", response_class=HTMLResponse)
 async def get_site_html(site_id: str):
     try:
-        with open("index.html", "r", encoding="utf-8") as f:
+        with open("index.html", encoding="utf-8") as f:
             return HTMLResponse(content=f.read())
     except FileNotFoundError:
         return HTMLResponse(content="<h1>Сайт еще не сгенерирован</h1>", status_code=404)
