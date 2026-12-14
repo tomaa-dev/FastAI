@@ -34,4 +34,3 @@ async def generate_screenshot(html_code: str) -> bytes | None:
     except Exception:
         logger.exception("Ошибка при генерации скриншота")
         return None
-

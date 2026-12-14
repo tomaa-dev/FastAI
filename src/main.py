@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from fastapi import FastAPI, Path
+from fastapi import APIRouter, FastAPI, Path
 from fastapi.responses import HTMLResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -11,13 +11,14 @@ from src.schemas import SiteCreateRequest, SiteResponse, UserProfile
 
 app = FastAPI()
 
+api_router = APIRouter(prefix="/frontend-api")
+
 
 class GenerateRequest(BaseModel):
     prompt: str = "Создай красивый сайт"
 
 
-@app.get("/users/me", response_model=UserProfile)
-@app.get("/frontend-api/users/me", response_model=UserProfile)
+@api_router.get("/users/me", response_model=UserProfile)
 def get_user_me():
     return UserProfile(
         email="example@example.com",
@@ -28,8 +29,7 @@ def get_user_me():
     )
 
 
-@app.post("/sites/create", response_model=SiteResponse)
-@app.post("/frontend-api/sites/create", response_model=SiteResponse)
+@api_router.post("/sites/create", response_model=SiteResponse)
 def create_site(request: SiteCreateRequest):
     title = request.title or request.name or "Без названия"
     prompt = request.prompt or request.description or "Без промпта"
@@ -47,8 +47,7 @@ def create_site(request: SiteCreateRequest):
     )
 
 
-@app.post("/sites/{site_id}/generate")
-@app.post("/frontend-api/sites/{site_id}/generate")
+@api_router.post("/sites/{site_id}/generate")
 async def generate_site(
     site_id: str = Path(..., description="ID сайта"),
     request: GenerateRequest | None = None,
@@ -60,8 +59,7 @@ async def generate_site(
     )
 
 
-@app.get("/sites/my", response_model=list[SiteResponse])
-@app.get("/frontend-api/sites/my", response_model=list[SiteResponse])
+@api_router.get("/sites/my", response_model=list[SiteResponse])
 def get_my_sites():
     return [
         SiteResponse(
@@ -78,8 +76,7 @@ def get_my_sites():
     ]
 
 
-@app.get("/sites/{site_id}", response_model=SiteResponse)
-@app.get("/frontend-api/sites/{site_id}", response_model=SiteResponse)
+@api_router.get("/sites/{site_id}", response_model=SiteResponse)
 def get_site(site_id: str):
     return SiteResponse(
         id=site_id,
@@ -94,19 +91,21 @@ def get_site(site_id: str):
     )
 
 
-@app.get("/favicon.ico", include_in_schema=False)
-def favicon():
-    return Response(status_code=204)
-
-
-@app.get("/sites/{site_id}/html", response_class=HTMLResponse)
-@app.get("/frontend-api/sites/{site_id}/html", response_class=HTMLResponse)
+@api_router.get("/sites/{site_id}/html", response_class=HTMLResponse)
 async def get_site_html(site_id: str):
     try:
         with open("index.html", encoding="utf-8") as f:
             return HTMLResponse(content=f.read())
     except FileNotFoundError:
         return HTMLResponse(content="<h1>Сайт еще не сгенерирован</h1>", status_code=404)
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return Response(status_code=204)
+
+
+app.include_router(api_router)
 
 
 app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")

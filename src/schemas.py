@@ -30,4 +30,3 @@ class SiteResponse(BaseModel):
     html_url: str = Field(..., description="Ссылка на HTML-код")
     screenshot_url: str = Field(..., description="Ссылка на скриншот")
     htmlCodeUrl: Optional[str] = Field(None, description="Ссылка на HTML-код сайта для превью")
-

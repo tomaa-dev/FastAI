@@ -110,4 +110,3 @@ async def generate_html_stream(prompt: str):
         if text is None:
             break
         yield text
-
