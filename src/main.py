@@ -39,7 +39,7 @@ def create_site(request: SiteCreateRequest):
         updated_at=datetime.now(),
         html_url=f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.html",
         screenshot_url=f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.png",
-        htmlCodeUrl="/sites/123/html",
+        html_code_url="/sites/123/html",
     )
 
 
@@ -66,7 +66,7 @@ def get_my_sites():
             updated_at=datetime.now(),
             html_url=f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.html",
             screenshot_url=f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.png",
-            htmlCodeUrl="/sites/123/html",
+            html_code_url="/sites/123/html",
         ),
     ]
 
@@ -82,7 +82,7 @@ def get_site(site_id: str):
         updated_at=datetime.now(),
         html_url=f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.html",
         screenshot_url=f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.png",
-        htmlCodeUrl=f"/sites/{site_id}/html",
+        html_code_url=f"/sites/{site_id}/html",
     )
 
 
