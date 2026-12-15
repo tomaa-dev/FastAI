@@ -2,35 +2,56 @@ from pydantic import PositiveInt, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+class DeepSeekSettings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="DEEPSEEK_", env_file=".env", extra="ignore")
+
+    API_KEY: SecretStr
+    BASE_URL: str
+    MODEL: str
+    MAX_CONNECTIONS: PositiveInt | None = None
+    TIMEOUT: PositiveInt = 20
+    MAX_TOKENS: int = 8192
+
+
+class UnsplashSettings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="UNSPLASH_", env_file=".env", extra="ignore")
+
+    API_KEY: SecretStr
+    MAX_CONNECTIONS: PositiveInt = 5
+    TIMEOUT: PositiveInt = 100
+
+
+class S3Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="S3_", env_file=".env", extra="ignore")
+
+    ENDPOINT_URL: str
+    ACCESS_KEY: SecretStr
+    SECRET_KEY: SecretStr
+    BUCKET_NAME: str
+    TIMEOUT: int = 10
+    MAX_CONNECTIONS: int = 5
+
+
+class GotenbergSettings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="GOTENBERG_", env_file=".env", extra="ignore")
+
+    URL: str
+    SCREENSHOT_WIDTH: int = 1280
+    SCREENSHOT_FORMAT: str = "png"
+    MAX_CONNECTIONS: int = 5
+    TIMEOUT: int = 30
+    WAIT_DELAY: int = 8
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     DEBUG: bool = False
 
-    DEEPSEEK_API_KEY: SecretStr
-    DEEPSEEK_BASE_URL: str
-    DEEPSEEK_MODEL: str
-    DEEPSEEK_MAX_CONNECTIONS: PositiveInt | None = None
-    DEEPSEEK_TIMEOUT: PositiveInt = 20
-    DEEPSEEK_MAX_TOKENS: int = 8192
-
-    UNSPLASH_API_KEY: SecretStr
-    UNSPLASH_MAX_CONNECTIONS: PositiveInt = 5
-    UNSPLASH_TIMEOUT: PositiveInt = 100
-
-    S3_ENDPOINT_URL: str
-    S3_ACCESS_KEY: SecretStr
-    S3_SECRET_KEY: SecretStr
-    S3_BUCKET_NAME: str
-    S3_TIMEOUT: int = 10
-    S3_MAX_CONNECTIONS: int = 5
-
-    GOTENBERG_URL: str
-    GOTENBERG_SCREENSHOT_WIDTH: int = 1280
-    GOTENBERG_SCREENSHOT_FORMAT: str = "png"
-    GOTENBERG_MAX_CONNECTIONS: int = 5
-    GOTENBERG_TIMEOUT: int = 30
-    GOTENBERG_WAIT_DELAY: int = 8
+    deepseek: DeepSeekSettings = DeepSeekSettings()
+    unsplash: UnsplashSettings = UnsplashSettings()
+    s3: S3Settings = S3Settings()
+    gotenberg: GotenbergSettings = GotenbergSettings()
 
 
 settings = Settings()
