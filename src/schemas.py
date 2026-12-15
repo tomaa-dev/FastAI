@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, HttpUrl
 
 
 class UserProfile(BaseModel):
@@ -31,6 +31,6 @@ class SiteResponse(BaseModel):
     prompt: str = Field(..., description="Промпт для генерации")
     created_at: datetime = Field(..., description="Дата создания")
     updated_at: datetime = Field(..., description="Дата обновления")
-    html_url: str = Field(..., description="Ссылка на HTML-код")
-    screenshot_url: str = Field(..., description="Ссылка на скриншот")
+    html_url: HttpUrl = Field(..., description="Ссылка на HTML-код")
+    screenshot_url: HttpUrl = Field(..., description="Ссылка на скриншот")
     htmlCodeUrl: Optional[str] = Field(None, description="Ссылка на HTML-код сайта для превью")
