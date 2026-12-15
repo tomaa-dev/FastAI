@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl
 
@@ -14,10 +13,10 @@ class UserProfile(BaseModel):
 
 
 class SiteCreateRequest(BaseModel):
-    title: Optional[str] = Field(None, max_length=128, description="Название сайта")
+    title: str | None = Field(None, max_length=128, description="Название сайта")
     prompt: str = Field(..., min_length=1, description="Промпт для генерации")
-    name: Optional[str] = Field(None, max_length=128)
-    description: Optional[str] = None
+    name: str | None = Field(None, max_length=128)
+    description: str | None = None
 
 
 class GenerateRequest(BaseModel):
@@ -34,4 +33,4 @@ class SiteResponse(BaseModel):
     updated_at: datetime = Field(..., alias="updatedAt", description="Дата обновления")
     html_url: HttpUrl = Field(..., alias="htmlUrl", description="Ссылка на HTML-код")
     screenshot_url: HttpUrl = Field(..., alias="screenshotUrl", description="Ссылка на скриншот")
-    html_code_url: Optional[str] = Field(None, alias="htmlCodeUrl", description="Ссылка на HTML-код сайта для превью")
+    html_code_url: str | None = Field(None, alias="htmlCodeUrl", description="Ссылка на HTML-код сайта для превью")
