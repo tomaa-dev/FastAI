@@ -18,7 +18,8 @@ api_router = APIRouter(prefix="/frontend-api")
 def get_user_me():
     return UserProfile(
         email="example@example.com",
-        isActive=True, profileId="1",
+        isActive=True,
+        profileId=1,
         registeredAt=datetime.now(),
         updatedAt=datetime.now(),
         username="user123",

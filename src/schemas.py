@@ -1,16 +1,16 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 
 
 class UserProfile(BaseModel):
-    email: str
+    email: EmailStr
     isActive: bool
-    profileId: str
+    profileId: int
     registeredAt: datetime
     updatedAt: datetime
-    username: str
+    username: str = Field(..., max_length=254)
 
 
 class SiteCreateRequest(BaseModel):
