@@ -1,4 +1,4 @@
-from pydantic import PositiveInt, SecretStr
+from pydantic import HttpUrl, PositiveInt, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -6,7 +6,7 @@ class DeepSeekSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="DEEPSEEK_", env_file=".env", extra="ignore")
 
     API_KEY: SecretStr
-    BASE_URL: str
+    BASE_URL: HttpUrl
     MODEL: str
     MAX_CONNECTIONS: PositiveInt | None = None
     TIMEOUT: PositiveInt = 20
@@ -24,7 +24,7 @@ class UnsplashSettings(BaseSettings):
 class S3Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="S3_", env_file=".env", extra="ignore")
 
-    ENDPOINT_URL: str
+    ENDPOINT_URL: HttpUrl
     ACCESS_KEY: SecretStr
     SECRET_KEY: SecretStr
     BUCKET_NAME: str
@@ -35,7 +35,7 @@ class S3Settings(BaseSettings):
 class GotenbergSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="GOTENBERG_", env_file=".env", extra="ignore")
 
-    URL: str
+    URL: HttpUrl
     SCREENSHOT_WIDTH: int = 1280
     SCREENSHOT_FORMAT: str = "png"
     MAX_CONNECTIONS: int = 5
