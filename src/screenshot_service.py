@@ -10,15 +10,15 @@ logger = logging.getLogger("uvicorn.error")
 async def generate_screenshot(html_code: str) -> bytes | None:
     try:
         async with httpx.AsyncClient(
-            base_url=settings.gotenberg.URL,
+            base_url=str(settings.gotenberg.URL),
             timeout=settings.gotenberg.TIMEOUT,
         ) as client:
             files = {
                 "files": ("index.html", html_code.encode("utf-8"), "text/html"),
             }
             data = {
-                "width": "1280",
-                "format": "png",
+                "width": str(settings.gotenberg.SCREENSHOT_WIDTH),
+                "format": settings.gotenberg.SCREENSHOT_FORMAT,
                 "waitDelay": "5s",
             }
             response = await client.post(

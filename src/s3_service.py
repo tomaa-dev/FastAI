@@ -8,7 +8,7 @@ async def upload_html_to_s3(html_code: str, filename: str = "index.html"):
 
     async with session.client(
         "s3",
-        endpoint_url=settings.s3.ENDPOINT_URL,
+        endpoint_url=str(settings.s3.ENDPOINT_URL),
         aws_access_key_id=settings.s3.ACCESS_KEY.get_secret_value(),
         aws_secret_access_key=settings.s3.SECRET_KEY.get_secret_value(),
         region_name="us-east-1",
@@ -21,14 +21,14 @@ async def upload_html_to_s3(html_code: str, filename: str = "index.html"):
             ContentDisposition="inline",
         )
 
-        return f"{settings.s3.ENDPOINT_URL}/{settings.s3.BUCKET_NAME}/{filename}"
+        return f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/{filename}"
 
 
 async def upload_screenshot_to_s3(image_bytes: bytes, filename: str = "index.png"):
     session = aioboto3.Session()
     async with session.client(
         "s3",
-        endpoint_url=settings.s3.ENDPOINT_URL,
+        endpoint_url=str(settings.s3.ENDPOINT_URL),
         aws_access_key_id=settings.s3.ACCESS_KEY.get_secret_value(),
         aws_secret_access_key=settings.s3.SECRET_KEY.get_secret_value(),
         region_name="us-east-1",
@@ -40,4 +40,4 @@ async def upload_screenshot_to_s3(image_bytes: bytes, filename: str = "index.png
             ContentType="image/png",
             ContentDisposition="inline",
         )
-        return f"{settings.s3.ENDPOINT_URL}/{settings.s3.BUCKET_NAME}/{filename}"
+        return f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/{filename}"

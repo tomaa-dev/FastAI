@@ -36,8 +36,8 @@ def create_site(request: SiteCreateRequest):
         prompt=request.prompt,
         created_at=datetime.now(),
         updated_at=datetime.now(),
-        html_url=f"{settings.s3.ENDPOINT_URL}/{settings.s3.BUCKET_NAME}/index.html",
-        screenshot_url=f"{settings.s3.ENDPOINT_URL}/{settings.s3.BUCKET_NAME}/index.png",
+        html_url=f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.html",
+        screenshot_url=f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.png",
         htmlCodeUrl="/sites/123/html",
     )
 
@@ -63,8 +63,8 @@ def get_my_sites():
             prompt="Промпт",
             created_at=datetime.now(),
             updated_at=datetime.now(),
-            html_url=f"{settings.s3.ENDPOINT_URL}/{settings.s3.BUCKET_NAME}/index.html",
-            screenshot_url=f"{settings.s3.ENDPOINT_URL}/{settings.s3.BUCKET_NAME}/index.png",
+            html_url=f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.html",
+            screenshot_url=f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.png",
             htmlCodeUrl="/sites/123/html",
         ),
     ]
@@ -79,8 +79,8 @@ def get_site(site_id: str):
         prompt="Промпт",
         created_at=datetime.now(),
         updated_at=datetime.now(),
-        html_url=f"{settings.s3.ENDPOINT_URL}/{settings.s3.BUCKET_NAME}/index.html",
-        screenshot_url=f"{settings.s3.ENDPOINT_URL}/{settings.s3.BUCKET_NAME}/index.png",
+        html_url=f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.html",
+        screenshot_url=f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.png",
         htmlCodeUrl=f"/sites/{site_id}/html",
     )
 
@@ -108,7 +108,7 @@ async def get_site_html_preview(site_id: str):
     try:
         async with httpx.AsyncClient() as client:
             response = await client.get(
-                f"{settings.s3.ENDPOINT_URL}/{settings.s3.BUCKET_NAME}/index.html",
+                f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.html",
             )
             response.raise_for_status()
             return HTMLResponse(content=response.text)

@@ -62,7 +62,7 @@ async def generate_to_queue(prompt: str, queue: asyncio.Queue):
             ),
             AsyncDeepseekClient.setup(
                 settings.deepseek.API_KEY.get_secret_value(),
-                settings.deepseek.BASE_URL,
+                str(settings.deepseek.BASE_URL),
                 settings.deepseek.MODEL,
             ),
         ):
