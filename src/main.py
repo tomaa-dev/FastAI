@@ -108,4 +108,18 @@ def favicon():
 app.include_router(api_router)
 
 
+@app.get("/sites/{site_id}/html", response_class=HTMLResponse)
+async def get_site_html_preview(site_id: str):
+    import httpx
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.get(
+                f"{settings.S3_ENDPOINT_URL}/{settings.S3_BUCKET_NAME}/index.html",
+            )
+            response.raise_for_status()
+            return HTMLResponse(content=response.text)
+    except Exception:
+        return HTMLResponse(content="<h1>Сайт еще не сгенерирован</h1>", status_code=404)
+
+
 app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
