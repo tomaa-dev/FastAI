@@ -1,21 +1,17 @@
 from datetime import datetime
+from typing import Annotated
 
 from fastapi import APIRouter, FastAPI, Path
 from fastapi.responses import HTMLResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
 
 from src.env_settings import settings
 from src.generator_service import generate_html_stream
-from src.schemas import SiteCreateRequest, SiteResponse, UserProfile
+from src.schemas import GenerateRequest, SiteCreateRequest, SiteResponse, UserProfile
 
 app = FastAPI()
 
 api_router = APIRouter(prefix="/frontend-api")
-
-
-class GenerateRequest(BaseModel):
-    prompt: str = "Создай красивый сайт"
 
 
 @api_router.get("/users/me", response_model=UserProfile)
@@ -32,13 +28,12 @@ def get_user_me():
 @api_router.post("/sites/create", response_model=SiteResponse)
 def create_site(request: SiteCreateRequest):
     title = request.title or request.name or "Без названия"
-    prompt = request.prompt or request.description or "Без промпта"
 
     return SiteResponse(
         id="123",
         site_id="123",
         title=title,
-        prompt=prompt,
+        prompt=request.prompt,
         created_at=datetime.now(),
         updated_at=datetime.now(),
         html_url=f"{settings.S3_ENDPOINT_URL}/{settings.S3_BUCKET_NAME}/index.html",
@@ -49,12 +44,11 @@ def create_site(request: SiteCreateRequest):
 
 @api_router.post("/sites/{site_id}/generate")
 async def generate_site(
-    site_id: str = Path(..., description="ID сайта"),
-    request: GenerateRequest | None = None,
+    site_id: Annotated[str, Path(description="ID сайта")],
+    request: GenerateRequest,
 ):
-    prompt = request.prompt if request else "Создай красивый сайт"
     return StreamingResponse(
-        generate_html_stream(prompt),
+        generate_html_stream(request.prompt),
         media_type="text/html; charset=utf-8",
     )
 

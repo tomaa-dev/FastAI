@@ -14,10 +14,14 @@ class UserProfile(BaseModel):
 
 
 class SiteCreateRequest(BaseModel):
-    title: Optional[str] = None
-    prompt: Optional[str] = None
-    name: Optional[str] = None
+    title: Optional[str] = Field(None, max_length=128, description="Название сайта")
+    prompt: str = Field(..., min_length=1, description="Промпт для генерации")
+    name: Optional[str] = Field(None, max_length=128)
     description: Optional[str] = None
+
+
+class GenerateRequest(BaseModel):
+    prompt: str = Field(..., min_length=1, description="Промпт для генерации")
 
 
 class SiteResponse(BaseModel):
