@@ -17,7 +17,7 @@ async def generate_screenshot(html_code: str) -> bytes | None:
         data = {
             "width": str(settings.gotenberg.SCREENSHOT_WIDTH),
             "format": settings.gotenberg.SCREENSHOT_FORMAT,
-            "waitDelay": "5s",
+            "waitDelay": f"{settings.gotenberg.WAIT_DELAY}s",
         }
         response = await client.post(
             "/forms/chromium/screenshot/html",
