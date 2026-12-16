@@ -5,7 +5,7 @@ import httpx
 from src.dependencies import state
 from src.env_settings import settings
 
-logger = logging.getLogger("uvicorn.error")
+logger = logging.getLogger(__name__)
 
 
 async def generate_screenshot(html_code: str) -> bytes | None:

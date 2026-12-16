@@ -13,7 +13,7 @@ from src.env_settings import settings
 from src.s3_service import upload_html_to_s3, upload_screenshot_to_s3
 from src.screenshot_service import generate_screenshot
 
-logger = logging.getLogger("uvicorn.error")
+logger = logging.getLogger(__name__)
 
 SIZE_LIMIT = (
     " Сделай сайт компактным: весь код не длиннее 100 строк, "
