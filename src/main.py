@@ -5,11 +5,13 @@ from fastapi import APIRouter, FastAPI, Path
 from fastapi.responses import HTMLResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
+from src.dependencies import lifespan
 from src.env_settings import settings
 from src.generator_service import generate_html_stream
 from src.schemas import GenerateRequest, SiteCreateRequest, SiteResponse, UserProfile
 
-app = FastAPI()
+app = FastAPI(lifespan=lifespan)
+
 
 api_router = APIRouter(prefix="/frontend-api")
 
