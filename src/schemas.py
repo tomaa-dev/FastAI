@@ -34,4 +34,4 @@ class SiteResponse(BaseModel):
     updated_at: datetime = Field(..., alias="updatedAt", description="Дата обновления")
     html_url: HttpUrl = Field(..., alias="htmlUrl", description="Ссылка на HTML-код")
     screenshot_url: HttpUrl = Field(..., alias="screenshotUrl", description="Ссылка на скриншот")
-    html_code_url: str | None = Field(None, alias="htmlCodeUrl", description="Ссылка на HTML-код сайта для превью")
+    html_code_url: HttpUrl | None = Field(None, alias="htmlCodeUrl", description="Ссылка на HTML-код сайта для превью")
