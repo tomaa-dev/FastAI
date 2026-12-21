@@ -2,36 +2,63 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Дело Чикатило</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Математика Просто</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Georgia,serif;background:#0b0b0d;color:#e8e6e1;overflow-x:hidden}
-.hero{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2a1414,#0b0b0d 70%)}
-.hero::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle,#c94b4b44 0,transparent 55%);animation:par 12s ease-in-out infinite alternate}
-@keyframes par{from{transform:translate3d(-6%,-4%,0) scale(1)}to{transform:translate3d(6%,4%,0) scale(1.25)}}
-.hero h1{font-size:clamp(32px,7vw,84px);letter-spacing:.08em;text-transform:uppercase;position:relative;animation:rise 2s ease both}
-.hero span{display:block;color:#c94b4b;font-size:clamp(14px,2vw,20px);letter-spacing:.35em;margin-top:16px;animation:rise 3s ease both}
-@keyframes rise{from{opacity:0;transform:translateY(28px) scale(.96);letter-spacing:.5em}to{opacity:1;transform:none}}
-section{padding:90px 8vw;border-top:1px solid #1e1e22;opacity:0;transform:translateY(40px);transition:1s ease}
-section.on{opacity:1;transform:none}
-h2{font-size:clamp(22px,3vw,36px);margin-bottom:22px;color:#c94b4b;letter-spacing:.08em;text-transform:uppercase}
-p{line-height:1.75;color:#bdb6ac;max-width:70ch}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:26px}
-.card{background:linear-gradient(160deg,#16161b,#101013);border:1px solid #22222a;padding:22px;transition:.45s;position:relative;overflow:hidden}
-.card::after{content:"";position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,#ffffff0f,transparent);transition:.7s}
-.card:hover{transform:translateY(-8px);border-color:#c94b4b;box-shadow:0 18px 40px -18px #c94b4b88}
-.card:hover::after{left:130%}
-.card h3{font-size:16px;letter-spacing:.14em;color:#e8e6e1;margin-bottom:10px}
-footer{padding:44px 8vw;text-align:center;color:#6e6760;font-size:13px;border-top:1px solid #1e1e22}
+body{font-family:'Segoe UI',Arial,sans-serif;color:#fff;background:#0b1026;overflow-x:hidden}
+.par{position:fixed;inset:0;background:url('https://images.unsplash.com/photo-1608792992053-f397e328a56d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=80&w=1080') center/cover;z-index:-2;will-change:transform}
+.par:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#0b1026cc,#1b2a6bcc)}
+section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:40px 20px;text-align:center}
+h1,h2{font-size:clamp(1.8rem,5vw,3.4rem);letter-spacing:2px;background:linear-gradient(90deg,#7cf,#f6a,#7cf);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200%;animation:sh 4s linear infinite}
+@keyframes sh{to{background-position:200%}}
+p{max-width:600px;margin:18px 0;font-size:1.05rem;opacity:.9}
+.cards{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:24px}
+.card{width:220px;padding:20px;border-radius:16px;background:#ffffff14;backdrop-filter:blur(8px);border:1px solid #ffffff2e;transition:.4s;animation:up 1s both}
+.card:hover{transform:translateY(-10px) scale(1.04);box-shadow:0 18px 40px #7cf5}
+.card b{display:block;font-size:1.6rem;color:#7cf;margin-bottom:8px}
+@keyframes up{from{opacity:0;transform:translateY(40px)}}
+img{width:min(90%,520px);border-radius:16px;margin-top:22px;box-shadow:0 20px 50px #0008;animation:up 1.2s both}
+ul{list-style:none;margin-top:16px}
+li{margin:8px 0;font-size:1.1rem}
+form{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+input,button{padding:12px 16px;border-radius:12px;border:0;font-size:1rem}
+input{width:220px}
+button{background:#7cf;color:#0b1026;font-weight:700;cursor:pointer;transition:.3s}
+button:hover{transform:scale(1.08);background:#fff}
+#res{font-weight:700;color:#f6a}
+footer{padding:22px;text-align:center;opacity:.7;font-size:.9rem}
 </style>
 </head>
 <body>
-<header class="hero"><h1>Дело Чикатило<span>документальная хроника</span></h1></header>
-<section><h2>Хроника</h2><p>Андрей Чикатило — фигура, вокруг которой сложилось множество легенд. Материал носит исторический и документальный характер и опирается на проверяемые факты.</p><div class="grid"><div class="card"><h3>1978</h3><p>Первое документально подтверждённое преступление.</p></div><div class="card"><h3>1984</h3><p>Задержание и последующее освобождение по ошибке.</p></div><div class="card"><h3>1990</h3><p>Арест, положивший конец серии.</p></div></div></section>
-<section><h2>Контекст</h2><p>История стала предметом множества исследований, судебных материалов и книг. Ключевое значение имеют точные даты, показания и архивные документы.</p></section>
-<section><h2>Выводы</h2><p>Тема остаётся напоминанием о важности системной работы правоохранительных органов, внимания к деталям и открытости следственных материалов.</p></section>
-<footer>Документальный проект · 2026</footer>
-<script>const io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.classList.add('on')),{threshold:.15});document.querySelectorAll('section').forEach(s=>io.observe(s));</script>
-</body>
-</html>
+<div class="par" id="par"></div>
+<section>
+<h1>Математика Просто</h1>
+<p>Красота чисел, формул и логики — компактно и наглядно.</p>
+<div class="cards">
+<div class="card"><b>∞</b>Бесконечность</div>
+<div class="card"><b>π</b>Число Пи</div>
+<div class="card"><b>Σ</b>Суммы</div>
+</div>
+</section>
+<section>
+<h2>Темы</h2>
+<ul><li>Алгебра и уравнения</li><li>Геометрия фигур</li><li>Теория вероятностей</li></ul>
+<img src="https://images.unsplash.com/photo-1754304342295-6094fe41e60c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=80&w=1080" alt="Математика">
+</section>
+<section>
+<h2>Калькулятор</h2>
+<p>Введи число — узнай его квадрат.</p>
+<form onsubmit="calc(event)"><input id="n" type="number" placeholder="Число" required><button>Посчитать</button></form>
+<p id="res"></p>
+</section>
+<section>
+<h2>Вперёд к знаниям</h2>
+<p>Математика учит думать, анализировать и находить решения.</p>
+</section>
+<footer>© 2026 Математика Просто</footer>
+<script>
+function calc(e){e.preventDefault();var v=+document.getElementById('n').value;document.getElementById('res').textContent=v+'² = '+v*v}
+addEventListener('scroll',function(){document.getElementById('par').style.transform='translateY('+scrollY*.4+'px)'});
+</script>
+</body></html>

@@ -1,5 +1,3 @@
-from typing import Literal
-
 from pydantic import HttpUrl, NonNegativeInt, PositiveInt, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -39,7 +37,6 @@ class GotenbergSettings(BaseSettings):
 
     URL: HttpUrl
     SCREENSHOT_WIDTH: PositiveInt = 1280
-    SCREENSHOT_FORMAT: Literal["png"] = "png"
     MAX_CONNECTIONS: PositiveInt = 5
     TIMEOUT: PositiveInt = 30
     WAIT_DELAY: NonNegativeInt = 8

@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, FastAPI, Path
+from fastapi import APIRouter, FastAPI, Path, Request
 from fastapi.responses import HTMLResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -29,9 +29,8 @@ def get_user_me():
 
 
 @api_router.post("/sites/create", response_model=SiteResponse)
-def create_site(request: SiteCreateRequest):
+def create_site(request: SiteCreateRequest, http_request: Request):
     title = request.title or request.name or "Без названия"
-
     return SiteResponse(
         id="123",
         site_id="123",
@@ -41,7 +40,7 @@ def create_site(request: SiteCreateRequest):
         updated_at=datetime.now(),
         html_url=f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.html",
         screenshot_url=f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.png",
-        html_code_url=None,
+        html_code_url=f"{http_request.base_url}sites/123/html",
     )
 
 
@@ -57,7 +56,7 @@ async def generate_site(
 
 
 @api_router.get("/sites/my", response_model=list[SiteResponse])
-def get_my_sites():
+def get_my_sites(http_request: Request):
     return [
         SiteResponse(
             id="123",
@@ -68,13 +67,13 @@ def get_my_sites():
             updated_at=datetime.now(),
             html_url=f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.html",
             screenshot_url=f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.png",
-            html_code_url=None,
+            html_code_url=f"{http_request.base_url}sites/123/html",
         ),
     ]
 
 
 @api_router.get("/sites/{site_id}", response_model=SiteResponse)
-def get_site(site_id: str):
+def get_site(site_id: str, http_request: Request):
     return SiteResponse(
         id=site_id,
         site_id=site_id,
@@ -84,7 +83,7 @@ def get_site(site_id: str):
         updated_at=datetime.now(),
         html_url=f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.html",
         screenshot_url=f"{str(settings.s3.ENDPOINT_URL).rstrip('/')}/{settings.s3.BUCKET_NAME}/index.png",
-        html_code_url=None,
+        html_code_url=f"{http_request.base_url}sites/{site_id}/html",
     )
 
 
