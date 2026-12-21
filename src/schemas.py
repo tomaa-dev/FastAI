@@ -4,11 +4,12 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl
 
 
 class UserProfile(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
     email: EmailStr
-    isActive: bool
-    profileId: int
-    registeredAt: datetime
-    updatedAt: datetime
+    is_active: bool = Field(..., alias="isActive")
+    profile_id: int = Field(..., alias="profileId")
+    registered_at: datetime = Field(..., alias="registeredAt")
+    updated_at: datetime = Field(..., alias="updatedAt")
     username: str = Field(..., max_length=254)
 
 

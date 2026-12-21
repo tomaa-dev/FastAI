@@ -2,46 +2,36 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Компактный Красивый Сайт</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дело Чикатило</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:system-ui,sans-serif;color:#fff;background:#0b1020;overflow-x:hidden}
-.hero{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:-10%;background:url('https://images.unsplash.com/photo-1634084462412-b54873c0a56d?q=80&w=1920') center/cover;filter:brightness(.35);z-index:-1;transition:transform .2s ease-out}
-.hero h1{font-size:clamp(2rem,7vw,4.5rem);letter-spacing:2px;opacity:0;animation:up 1s ease forwards}
-.hero p{margin-top:1rem;font-size:1.1rem;opacity:0;animation:up 1s .35s ease forwards}
-@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;padding:48px 5%}
-.card{position:relative;border-radius:16px;overflow:hidden;height:220px;transition:transform .4s,box-shadow .4s}
-.card img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
-.card:hover{transform:translateY(-8px);box-shadow:0 18px 30px rgba(0,0,0,.5)}
-.card:hover img{transform:scale(1.1)}
-.card span{position:absolute;left:16px;bottom:14px;font-weight:600;text-shadow:0 2px 8px #000}
-.about{padding:60px 8%;text-align:center;background:#111a33}
-.about h2{font-size:2rem;margin-bottom:16px}
-.footer{padding:32px;text-align:center;font-size:.9rem;opacity:.8}
+body{font-family:Georgia,serif;background:#0b0b0d;color:#e8e6e1;overflow-x:hidden}
+.hero{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2a1414,#0b0b0d 70%)}
+.hero::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle,#c94b4b44 0,transparent 55%);animation:par 12s ease-in-out infinite alternate}
+@keyframes par{from{transform:translate3d(-6%,-4%,0) scale(1)}to{transform:translate3d(6%,4%,0) scale(1.25)}}
+.hero h1{font-size:clamp(32px,7vw,84px);letter-spacing:.08em;text-transform:uppercase;position:relative;animation:rise 2s ease both}
+.hero span{display:block;color:#c94b4b;font-size:clamp(14px,2vw,20px);letter-spacing:.35em;margin-top:16px;animation:rise 3s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(28px) scale(.96);letter-spacing:.5em}to{opacity:1;transform:none}}
+section{padding:90px 8vw;border-top:1px solid #1e1e22;opacity:0;transform:translateY(40px);transition:1s ease}
+section.on{opacity:1;transform:none}
+h2{font-size:clamp(22px,3vw,36px);margin-bottom:22px;color:#c94b4b;letter-spacing:.08em;text-transform:uppercase}
+p{line-height:1.75;color:#bdb6ac;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:26px}
+.card{background:linear-gradient(160deg,#16161b,#101013);border:1px solid #22222a;padding:22px;transition:.45s;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,#ffffff0f,transparent);transition:.7s}
+.card:hover{transform:translateY(-8px);border-color:#c94b4b;box-shadow:0 18px 40px -18px #c94b4b88}
+.card:hover::after{left:130%}
+.card h3{font-size:16px;letter-spacing:.14em;color:#e8e6e1;margin-bottom:10px}
+footer{padding:44px 8vw;text-align:center;color:#6e6760;font-size:13px;border-top:1px solid #1e1e22}
 </style>
 </head>
 <body>
-<section class="hero">
-<h1>Компактный Красивый Сайт</h1>
-<p>Меньше кода — больше впечатлений</p>
-</section>
-<section class="grid">
-<div class="card"><img src="https://images.unsplash.com/photo-1648134859211-4a1b57575f4e?q=80&w=800" alt="Дизайн"><span>Дизайн</span></div>
-<div class="card"><img src="https://images.unsplash.com/photo-1642132652860-603f4e3c19b7?q=80&w=800" alt="Код"><span>Код</span></div>
-<div class="card"><img src="https://images.unsplash.com/photo-1648134859175-78b41b4db186?q=80&w=800" alt="Анимация"><span>Анимация</span></div>
-</section>
-<section class="about">
-<h2>О проекте</h2>
-<p>Минимум секций, короткий CSS и живые визуальные эффекты.</p>
-</section>
-<section class="footer">© 2026 Компактный Красивый Сайт</section>
-<script>
-const hero=document.querySelector('.hero');
-hero.addEventListener('mousemove',e=>{const x=(e.clientX/innerWidth-.5)*24,y=(e.clientY/innerHeight-.5)*24;hero.style.setProperty('--px',x+'px');hero.style.setProperty('--py',y+'px');document.querySelector('.hero').style.backgroundPosition='center'});
-window.addEventListener('scroll',()=>{hero.style.backgroundPositionY=window.scrollY*0.35+'px'});
-</script>
+<header class="hero"><h1>Дело Чикатило<span>документальная хроника</span></h1></header>
+<section><h2>Хроника</h2><p>Андрей Чикатило — фигура, вокруг которой сложилось множество легенд. Материал носит исторический и документальный характер и опирается на проверяемые факты.</p><div class="grid"><div class="card"><h3>1978</h3><p>Первое документально подтверждённое преступление.</p></div><div class="card"><h3>1984</h3><p>Задержание и последующее освобождение по ошибке.</p></div><div class="card"><h3>1990</h3><p>Арест, положивший конец серии.</p></div></div></section>
+<section><h2>Контекст</h2><p>История стала предметом множества исследований, судебных материалов и книг. Ключевое значение имеют точные даты, показания и архивные документы.</p></section>
+<section><h2>Выводы</h2><p>Тема остаётся напоминанием о важности системной работы правоохранительных органов, внимания к деталям и открытости следственных материалов.</p></section>
+<footer>Документальный проект · 2026</footer>
+<script>const io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.classList.add('on')),{threshold:.15});document.querySelectorAll('section').forEach(s=>io.observe(s));</script>
 </body>
 </html>
