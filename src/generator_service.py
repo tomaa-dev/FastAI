@@ -3,11 +3,7 @@ import logging
 import re
 from pathlib import Path
 
-from html_page_generator import (
-    AsyncDeepseekClient,
-    AsyncPageGenerator,
-    AsyncUnsplashClient,
-)
+from html_page_generator import AsyncPageGenerator
 
 from src.env_settings import settings
 from src.s3_service import upload_html_to_s3, upload_screenshot_to_s3
@@ -55,36 +51,25 @@ async def _save_site(html_code: str):
 async def generate_to_queue(prompt: str, queue: asyncio.Queue):
     streamed = ""
     try:
-        async with (
-            AsyncUnsplashClient.setup(
-                settings.unsplash.API_KEY.get_secret_value(),
-                timeout=settings.unsplash.TIMEOUT,
-            ),
-            AsyncDeepseekClient.setup(
-                settings.deepseek.API_KEY.get_secret_value(),
-                str(settings.deepseek.BASE_URL),
-                settings.deepseek.MODEL,
-            ),
-        ):
-            generator = AsyncPageGenerator(debug_mode=settings.DEBUG)
+        generator = AsyncPageGenerator(debug_mode=settings.DEBUG)
 
-            started = False
-            buffer = ""
-            async for chunk in generator(prompt + SIZE_LIMIT):
-                text = _chunk_to_text(chunk)
-                if not started:
-                    buffer += text
-                    match = re.search(r"<!doctype|<html", buffer, re.IGNORECASE)
-                    if not match:
-                        continue
-                    started = True
-                    text = buffer[match.start():]
-                streamed += text
-                await queue.put(text)
+        started = False
+        buffer = ""
+        async for chunk in generator(prompt + SIZE_LIMIT):
+            text = _chunk_to_text(chunk)
+            if not started:
+                buffer += text
+                match = re.search(r"<!doctype|<html", buffer, re.IGNORECASE)
+                if not match:
+                    continue
+                started = True
+                text = buffer[match.start():]
+            streamed += text
+            await queue.put(text)
 
-            html_code = generator.html_page.html_code
-            logger.info(f"Длина HTML: {len(html_code)}")
-            logger.info(f"Конец HTML: {html_code[-100:]}")
+        html_code = generator.html_page.html_code
+        logger.info(f"Длина HTML: {len(html_code)}")
+        logger.info(f"Конец HTML: {html_code[-100:]}")
 
         await _save_site(html_code)
         if "</html>" not in html_code.lower():
