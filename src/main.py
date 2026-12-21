@@ -48,9 +48,11 @@ def create_site(request: SiteCreateRequest, http_request: Request):
 async def generate_site(
     site_id: Annotated[str, Path(description="ID сайта")],
     request: GenerateRequest,
+    http_request: Request,
 ):
+    state = http_request.app.state
     return StreamingResponse(
-        generate_html_stream(request.prompt),
+        generate_html_stream(request.prompt, state.s3_client, state.gotenberg_client),
         media_type="text/html; charset=utf-8",
     )
 

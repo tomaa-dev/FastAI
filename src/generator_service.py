@@ -31,24 +31,23 @@ def _first_page(text: str) -> str:
     return text[: end + 7] if end != -1 else ""
 
 
-async def _save_site(html_code: str):
+async def _save_site(s3_client, gotenberg_client, html_code: str):
     Path("index.html").write_text(html_code, encoding="utf-8")
     try:
-        url = await upload_html_to_s3(html_code)
+        url = await upload_html_to_s3(s3_client, html_code)
         logger.info(f"HTML загружен в S3: {url}")
 
-        screenshot_bytes = await generate_screenshot(html_code)
+        screenshot_bytes = await generate_screenshot(gotenberg_client, html_code)
         if screenshot_bytes:
-            screenshot_url = await upload_screenshot_to_s3(screenshot_bytes, "index.png")
+            screenshot_url = await upload_screenshot_to_s3(s3_client, screenshot_bytes, "index.png")
             logger.info(f"Скриншот загружен в S3: {screenshot_url}")
         else:
             logger.warning("Не удалось сгенерировать скриншот")
-
     except Exception:
         logger.exception("Не удалось загрузить HTML в S3")
 
 
-async def generate_to_queue(prompt: str, queue: asyncio.Queue):
+async def generate_to_queue(prompt: str, queue: asyncio.Queue, s3_client, gotenberg_client):
     streamed = ""
     try:
         generator = AsyncPageGenerator(debug_mode=settings.DEBUG)
@@ -71,22 +70,24 @@ async def generate_to_queue(prompt: str, queue: asyncio.Queue):
         logger.info(f"Длина HTML: {len(html_code)}")
         logger.info(f"Конец HTML: {html_code[-100:]}")
 
-        await _save_site(html_code)
+        await _save_site(s3_client, gotenberg_client, html_code)
         if "</html>" not in html_code.lower():
             logger.warning("HTML оборван: нет закрывающего </html>")
     except Exception:
         logger.exception("Ошибка генерации сайта")
         html_code = _first_page(streamed)
         if html_code:
-            await _save_site(html_code)
+            await _save_site(s3_client, gotenberg_client, html_code)
             logger.warning("Сохранена первая готовая страница (генерация оборвалась)")
     finally:
         await queue.put(None)
 
 
-async def generate_html_stream(prompt: str):
+async def generate_html_stream(prompt: str, s3_client, gotenberg_client):
     queue: asyncio.Queue = asyncio.Queue()
-    task = asyncio.create_task(generate_to_queue(prompt, queue))
+    task = asyncio.create_task(
+        generate_to_queue(prompt, queue, s3_client, gotenberg_client),
+    )
     _background_tasks.add(task)
     task.add_done_callback(_background_tasks.discard)
 

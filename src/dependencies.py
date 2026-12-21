@@ -8,21 +8,12 @@ from html_page_generator import AsyncDeepseekClient, AsyncUnsplashClient
 from src.env_settings import settings
 
 
-class AppState:
-    def __init__(self):
-        self.s3_client = None
-        self.gotenberg_client: httpx.AsyncClient | None = None
-
-
-state = AppState()
-
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     async with AsyncExitStack() as stack:
         session = aioboto3.Session()
 
-        state.s3_client = await stack.enter_async_context(
+        app.state.s3_client = await stack.enter_async_context(
             session.client(
                 "s3",
                 endpoint_url=str(settings.s3.ENDPOINT_URL),
@@ -32,8 +23,7 @@ async def lifespan(app: FastAPI):
             ),
         )
 
-        # Gotenberg
-        state.gotenberg_client = await stack.enter_async_context(
+        app.state.gotenberg_client = await stack.enter_async_context(
             httpx.AsyncClient(
                 base_url=str(settings.gotenberg.URL),
                 timeout=settings.gotenberg.TIMEOUT,
