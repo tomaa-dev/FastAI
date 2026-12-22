@@ -46,7 +46,8 @@ async def _stream_html(
 ) -> str:
     started = False
     buffer = ""
-    async for chunk in generator(prompt + SIZE_LIMIT):
+    full_prompt = f"{prompt}{SIZE_LIMIT}"
+    async for chunk in generator(full_prompt):
         text = _chunk_to_text(chunk)
         if not started:
             buffer += text
